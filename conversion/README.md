@@ -31,14 +31,14 @@ Place representative, paired left and right images in the two folders named in t
 
 First slice the archived ONNX before the full-resolution dual-softmax tail (`Clip_1444` / `Clip_1416`, outputting `onnx::Softmax_2152` and `onnx::Softmax_2114`) so the heavy `[1, 9, 544, 960]` Softmax + Mul + ReduceSum ops run on CPU instead of NPU/DSP, then run `bstnnx_run` with 50 representative paired stereo calibration images under `calibration_images/lightstereo/{left,right}/`:
 
-- Aura C1200: [configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml](./configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml)
-- Kalos A1000: [configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml](./configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml)
+- NX-5000-D16-M: [configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml](./configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml)
+- NX-3000-D08-M: [configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml](./configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml)
 
 ```bash
 cd conversion
 python3 tools/slice_onnx.py --verify
-bstnnx_run --config configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml   # Aura C1200
-bstnnx_run --config configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml   # Kalos A1000
+bstnnx_run --config configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml   # NX-5000-D16-M
+bstnnx_run --config configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml   # NX-3000-D08-M
 ```
 
 ## Output protocol

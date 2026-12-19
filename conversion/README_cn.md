@@ -32,14 +32,14 @@
 
 先运行 `tools/slice_onnx.py` 在全分辨率双 Softmax 尾部（`Clip_1444` / `Clip_1416`）之前截断 ONNX（输出 `onnx::Softmax_2152` 与 `onnx::Softmax_2114`），将 `[1, 9, 544, 960]` 的 Softmax + Mul + ReduceSum 卸载到 CPU；然后在 `calibration_images/lightstereo/{left,right}/` 放入 50 对代表性双目校准图像，执行量化编译：
 
-- Aura C1200：[configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml](./configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml)
-- Kalos A1000：[configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml](./configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml)
+- NX-5000-D16-M：[configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml](./configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml)
+- NX-3000-D08-M：[configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml](./configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml)
 
 ```bash
 cd conversion
 python3 tools/slice_onnx.py --verify
-bstnnx_run --config configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml   # Aura C1200
-bstnnx_run --config configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml   # Kalos A1000
+bstnnx_run --config configs/c1200/lightstereo_stereo_c1200_960x544_rgb.yaml   # NX-5000-D16-M
+bstnnx_run --config configs/a1000/lightstereo_stereo_a1000_960x544_rgb.yaml   # NX-3000-D08-M
 ```
 
 ## 输出协议

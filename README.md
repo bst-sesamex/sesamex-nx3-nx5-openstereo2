@@ -2,7 +2,9 @@ English | [简体中文](./README_cn.md)
 
 # OpenStereo-2 (LightStereo)
 
-Deployment sample of OpenStereo-2 (LightStereo) for Black Sesame Aura / Kalos platforms:
+Supported platforms: **NX-3000-D08-M** and **NX-5000-D16-M**.
+
+Deployment sample of OpenStereo-2 (LightStereo):
 model conversion notes, model packages, Python & C++ runtimes, and
 evaluation references.
 
@@ -20,7 +22,7 @@ Training-side code is NOT part of this repository (see `conversion/README.md`).
 
 Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. Equivalent FPS is 1000 divided by latency in milliseconds.
 
-| Model | Packages | NX-3 A1000 (ms / equivalent FPS) | NX-5 C1200 (ms / equivalent FPS) |
+| Model | Packages | NX-3000-D08-M (ms / FPS) | NX-5000-D16-M (ms / FPS) |
 |---|---:|---:|---:|
 | `lightstereo` | 1 | 181.994 / 5.49 ([1](benchmarks/a1000/lightstereo-a1000/performance.md)) | 72.650 / 13.76 ([1](benchmarks/c1200/lightstereo-c1200/performance.md)) |
 
@@ -36,9 +38,9 @@ The following demo measurements are separate references. Accuracy results are fr
 
 ## On-Board Benchmark
 
-Measured on Aura C1200 (`model/c1200/lightstereo-c1200`) and Kalos A1000 (`model/a1000/lightstereo-a1000`) boards with `libbsnnrt.so.0.13.0` (`fw master-v8.0.0`, `engine=auto`, sliced 2-output model cut at `Clip_1444` / `Clip_1416`, input `960x544` stereo pair `test_data/0326_left.png` & `test_data/0326_right.png`):
+Measured on NX-5000-D16-M (`model/c1200/lightstereo-c1200`) and NX-3000-D08-M (`model/a1000/lightstereo-a1000`) boards with `libbsnnrt.so.0.13.0` (`fw master-v8.0.0`, `engine=auto`, sliced 2-output model cut at `Clip_1444` / `Clip_1416`, input `960x544` stereo pair `test_data/0326_left.png` & `test_data/0326_right.png`):
 
-| Benchmark / Runtime | Aura C1200 (`lightstereo-c1200`) | Kalos A1000 (`lightstereo-a1000`) |
+| Benchmark / Runtime | NX-5000-D16-M (`lightstereo-c1200`) | NX-3000-D08-M (`lightstereo-a1000`) |
 |---|---|---|
 | `bsnn_sample_internal` (pipelined, `-l 20`) | 13.78 FPS (~72.6 ms/frame) | 7.89 FPS (~126.7 ms/frame) |
 | `bsnn_sample_internal` (single-stream, `-p 1 -l 20`) | 13.68 FPS (~73.1 ms/frame) | 5.35 FPS (~186.9 ms/frame) |
@@ -53,7 +55,7 @@ Measured on Aura C1200 (`model/c1200/lightstereo-c1200`) and Kalos A1000 (`model
 Notes:
 - `conversion/tools/slice_onnx.py` cuts the graph before the full-resolution softmax. CPU postprocessing applies softmax to each output, multiplies the results and sums over channels.
 - Python `BSNNLite.inference()` automatically dequantizes both 9-channel output tensors (24 MB total) on CPU, which adds binding/dequant overhead compared to C++ pure `run+wait`.
-- On A1000, multi-frame pipelining in `bsnn_sample_internal` increases throughput from 5.35 FPS (`-p 1`) to 7.89 FPS.
+- On NX-3000-D08-M, multi-frame pipelining in `bsnn_sample_internal` increases throughput from 5.35 FPS (`-p 1`) to 7.89 FPS.
 
 ## Layout
 
@@ -69,7 +71,7 @@ Notes:
 
 ## Quick start
 
-Copy the repository to the target board with its directory structure and executable permissions intact. Use A1000 for Kalos and C1200 for Aura. The board needs libbsnnrt 0.13.0. The Python examples also require PyBSNN for the installed image, NumPy and OpenCV. Run each example separately from the repository root on the board.
+Copy the repository to the target board with its directory structure and executable permissions intact. Use `a1000` for NX-3000-D08-M and `c1200` for NX-5000-D16-M. The board needs libbsnnrt 0.13.0. The Python examples also require PyBSNN for the installed image, NumPy and OpenCV. Run each example separately from the repository root on the board.
 
 ### Python
 

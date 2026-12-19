@@ -2,7 +2,9 @@
 
 # OpenStereo-2 (LightStereo) 模型说明
 
-本目录给出 OpenStereo-2 (LightStereo) sample 在 Black Sesame Aura / Kalos 平台上的部署说明，包括模型转换、
+适用平台为 **NX-3000-D08-M** 和 **NX-5000-D16-M**。
+
+本目录给出 OpenStereo-2 (LightStereo) 示例的部署说明，包括模型转换、
 模型包使用、运行时推理与评测说明。
 
 ## 算法概述
@@ -19,7 +21,7 @@
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D08-M (ms / FPS) | NX-5000-D16-M (ms / FPS) |
 |---|---:|---:|---:|
 | `lightstereo` | 1 | 181.994 / 5.49 ([1](benchmarks/a1000/lightstereo-a1000/performance.md)) | 72.650 / 13.76 ([1](benchmarks/c1200/lightstereo-c1200/performance.md)) |
 
@@ -35,9 +37,9 @@
 
 ## 历史示例性能（双输出模型）
 
-实测环境：Aura C1200（`model/c1200/lightstereo-c1200`）与 Kalos A1000（`model/a1000/lightstereo-a1000`）开发板，`libbsnnrt.so.0.13.0`（`fw master-v8.0.0`，`engine=auto`，于 `Clip_1444` / `Clip_1416` 截断的双输出模型，输入为 `960x544` 双目图像对 `test_data/0326_left.png` 与 `test_data/0326_right.png`）：
+实测环境：NX-5000-D16-M（`model/c1200/lightstereo-c1200`）与 NX-3000-D08-M（`model/a1000/lightstereo-a1000`）开发板，`libbsnnrt.so.0.13.0`（`fw master-v8.0.0`，`engine=auto`，于 `Clip_1444` / `Clip_1416` 截断的双输出模型，输入为 `960x544` 双目图像对 `test_data/0326_left.png` 与 `test_data/0326_right.png`）：
 
-| 基准项 / 运行时 | Aura C1200 (`lightstereo-c1200`) | Kalos A1000 (`lightstereo-a1000`) |
+| 基准项 / 运行时 | NX-5000-D16-M (`lightstereo-c1200`) | NX-3000-D08-M (`lightstereo-a1000`) |
 |---|---|---|
 | `bsnn_sample_internal`（默认流水线，`-l 20`） | 13.78 FPS（约 72.6 ms/帧） | 7.89 FPS（约 126.7 ms/帧） |
 | `bsnn_sample_internal`（单流，`-p 1 -l 20`） | 13.68 FPS（约 73.1 ms/帧） | 5.35 FPS（约 186.9 ms/帧） |
@@ -52,7 +54,7 @@
 说明：
 - `conversion/tools/slice_onnx.py` 将图截断在全分辨率 Softmax 之前。两路 logits 的 Softmax、乘法和求和由 CPU 执行，计入示例后处理。
 - Python `BSNNLite.inference()` 会在 CPU 上自动反量化两个 9 通道输出张量（共 24 MB），因此相比 C++ 纯 `run+wait` 存在一定绑定与反量化开销。
-- 在 A1000 上，`bsnn_sample_internal` 默认多帧流水线可将吞吐量从单流（`-p 1`）的 5.35 FPS 提升至 7.89 FPS。
+- 在 NX-3000-D08-M 上，`bsnn_sample_internal` 默认多帧流水线可将吞吐量从单流（`-p 1`）的 5.35 FPS 提升至 7.89 FPS。
 
 ## 目录结构
 
@@ -60,7 +62,7 @@
 .
 ├── conversion/                   # 模型转换说明（引用型）
 ├── evaluator/                    # 精度/性能评测说明
-├── model/                        # A1000 和 C1200 预编译模型包及说明
+├── model/                        # NX-3000-D08-M 和 NX-5000-D16-M 预编译模型包及说明
 ├── runtime/python/               # PyBSNN Python 推理
 ├── runtime/cpp/                  # C++ 推理（源码 + build.sh）
 └── test_data/                    # 测试图、mask 与板端输出结果图
@@ -68,7 +70,7 @@
 
 ## 快速开始
 
-将完整仓库复制到目标板并保留目录结构和执行权限。Kalos 使用 A1000，Aura 使用 C1200。板端需安装 libbsnnrt 0.13.0。Python 示例还需要与系统镜像匹配的 PyBSNN、NumPy 和 OpenCV。以下命令在板端仓库根目录分别执行，任选所需示例。
+将完整仓库复制到目标板并保留目录结构和执行权限。NX-3000-D08-M 使用 `a1000`，NX-5000-D16-M 使用 `c1200`。板端需安装 libbsnnrt 0.13.0。Python 示例还需要与系统镜像匹配的 PyBSNN、NumPy 和 OpenCV。以下命令在板端仓库根目录分别执行，任选所需示例。
 
 ### Python
 
